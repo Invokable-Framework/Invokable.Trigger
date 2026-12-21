@@ -36,11 +36,11 @@ The filters chain on the trigger they belong to — for example the bounded retr
 
 ## Getting started
 
+The trigger modules opt in to the module auto-discovery — referencing the package and adding the job configuration is all an application does:
+
 ```csharp
 services.AddInvokable(configure =>
 {
-    configure.AddTriggers();
-
     configure.ConfigureJobs(jobs =>
     {
         jobs.Add<ReportWorker>(worker => worker.GenerateAsync)
@@ -52,7 +52,7 @@ services.AddInvokable(configure =>
 });
 ```
 
-The trigger and its filters chain on the same trigger-scoped builder; every `.Trigger(...)` call scopes another trigger. With [Invokable.Storages](../../Invokable.Storages/README.md) enabled the configuration survives application restarts, and every firing appears as a job task in the dashboard.
+The explicit `configure.AddTriggers()` call remains for clarity or to configure the engine options; a module type is applied at most once, so both paths can be mixed. The trigger and its filters chain on the same trigger-scoped builder; every `.Trigger(...)` call scopes another trigger. With [Invokable.Storages](../../Invokable.Storages/README.md) enabled the configuration survives application restarts, and every firing appears as a job task in the dashboard.
 
 ## Events as triggers
 
@@ -74,11 +74,10 @@ The job execution events drive the successor chains: `.OnJobEvent("nightly-repor
 
 ## Configuration dialogs
 
-The package ships the configuration dialogs of the standard set — one dialog per trigger and filter type, rendered by the [triggers dialog](../Invokable.Trigger.Abstractions/README.md) behind the gear button of a job:
+The package ships the configuration dialogs of the standard set — one dialog per trigger and filter type, rendered by the [triggers dialog](../Invokable.Trigger.Abstractions/README.md) behind the gear button of a job. The dialogs and the targeted services load through the module auto-discovery; the explicit call remains optional:
 
 ```csharp
-configure.AddTriggers();
-configure.AddStandardTriggerDialogs();   // the forms of the standard set, plus its targeted services
+configure.AddStandardTriggerDialogs();   // optional — the module is auto-discovered
 ```
 
 The **Triggers** tab lists the configured triggers of the job — one entry per trigger with its fields and the fields of its filters — and adds new triggers through the type picker. Removing an entry restructures the dialog; **Save** validates, persists the configuration, and applies it to the running application immediately.
@@ -99,7 +98,7 @@ var windows = serviceProvider.GetRequiredService<TimeWindowFilterService>();
 await windows.AddAsync("report", new TimeWindowOptions(new TimeOnly(8, 0), new TimeOnly(18, 0)));
 ```
 
-The addressing is type-scoped: the index selects the n-th occurrence of *that* trigger type, so a service never touches the triggers of another type. The filter services attach to the trigger at its declaration position. Every change commits like a dialog save — the description, the store, and the runtime registrations. The services are registered by `AddStandardTriggerServices()` (also part of `AddStandardTriggerDialogs()`); custom trigger types derive from `TriggerOptionsService<TTrigger, TOptions>` / `TriggerFilterOptionsService<TFilter, TOptions>` in the abstractions package.
+The addressing is type-scoped: the index selects the n-th occurrence of *that* trigger type, so a service never touches the triggers of another type. The filter services attach to the trigger at its declaration position. Every change commits like a dialog save — the description, the store, and the runtime registrations. The services load through the module auto-discovery (`AddStandardTriggerServices()` remains as the explicit call); custom trigger types derive from `TriggerOptionsService<TTrigger, TOptions>` / `TriggerFilterOptionsService<TFilter, TOptions>` in the abstractions package and register their service through dependency injection.
 
 ## Writing your own trigger dialog
 

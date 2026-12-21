@@ -15,7 +15,9 @@ Triggers and filters for [Invokable.Core](https://github.com/Invokable-Framework
 ```csharp
 services.AddInvokable(configure =>
 {
-    configure.AddTriggers();   // the engine and its services — without it the configuration is inert
+    // The trigger module opts in to the module auto-discovery — the explicit call is optional
+    // and remains for clarity or to configure the engine options.
+    configure.AddTriggers();
 
     configure.ConfigureJobs(jobs =>
     {

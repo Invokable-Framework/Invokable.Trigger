@@ -10,7 +10,8 @@ using System;
 namespace Invokable.Trigger.Dialogs;
 
 /// <summary>Registers the configuration dialogs of the standard triggers and filters.</summary>
-/// <remarks>The standard dialogs name their trigger and filter types, so they live in the Invokable.Trigger package next to them — the abstractions package cannot reference them.</remarks>
+/// <remarks>The standard dialogs name their trigger and filter types, so they live in the Invokable.Trigger package next to them — the abstractions package cannot reference them. The module opts in to the module auto-discovery, so <c>AddStandardTriggerDialogs</c> is optional.</remarks>
+[InvokableModuleAutoDiscoverOptIn]
 public sealed class StandardTriggerDialogsModule : IInvokableModule
 {
     /// <inheritdoc />

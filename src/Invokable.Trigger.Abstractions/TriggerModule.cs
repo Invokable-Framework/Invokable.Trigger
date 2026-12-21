@@ -15,7 +15,8 @@ using System.Linq;
 namespace Invokable.Trigger;
 
 /// <summary>Registers the trigger engine and its services, and materializes the trigger configuration of every job into runtime registrations.</summary>
-/// <remarks>The materialization runs in the <c>ConfigureJob</c> callback — after the persisted feature state was restored, so the database wins over the code. The registration is idempotent: a job that no longer declares triggers loses its registrations. The module also registers the system <see cref="TimeProvider"/> unless the host supplies its own — the triggers resolve their time through it.</remarks>
+/// <remarks>The materialization runs in the <c>ConfigureJob</c> callback — after the persisted feature state was restored, so the database wins over the code. The registration is idempotent: a job that no longer declares triggers loses its registrations. The module also registers the system <see cref="TimeProvider"/> unless the host supplies its own — the triggers resolve their time through it. The module opts in to the module auto-discovery, so <c>AddTriggers</c> is optional.</remarks>
+[InvokableModuleAutoDiscoverOptIn]
 public sealed class TriggerModule : IInvokableModule
 {
     /// <inheritdoc />

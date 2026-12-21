@@ -7,7 +7,8 @@ using System;
 namespace Invokable.Trigger.Service;
 
 /// <summary>Registers the targeted services of the standard triggers and filters; the programmatic counterpart to the configuration dialogs.</summary>
-/// <remarks>The services name their trigger and filter types, so they live in the Invokable.Trigger package next to them — the abstractions package cannot reference them. They require <c>AddTriggers</c> for the registration service and <c>AddInvokable</c> for the job feature service.</remarks>
+/// <remarks>The services name their trigger and filter types, so they live in the Invokable.Trigger package next to them — the abstractions package cannot reference them. They require <c>AddTriggers</c> for the registration service and <c>AddInvokable</c> for the job feature service — with the module auto-discovery the trigger module loads alongside. The module opts in to the module auto-discovery, so <c>AddStandardTriggerServices</c> is optional.</remarks>
+[InvokableModuleAutoDiscoverOptIn]
 public sealed class StandardTriggerServicesModule : IInvokableModule
 {
     /// <inheritdoc />

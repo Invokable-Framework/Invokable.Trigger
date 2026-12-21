@@ -106,7 +106,7 @@ public class TriggerModuleTests
     }
 
     [Test]
-    public async Task The_configuration_is_inert_without_AddTriggers()
+    public async Task The_trigger_configuration_loads_without_AddTriggers_through_the_discovery()
     {
         var hostBuilder = Host.CreateApplicationBuilder();
         hostBuilder.Services.AddInvokable(configure => configure.ConfigureJobs(jobs => jobs
@@ -116,11 +116,12 @@ public class TriggerModuleTests
 
         using var host = hostBuilder.Build();
 
-        Assert.Throws<InvalidOperationException>(() => host.Services.GetRequiredService<ITriggerService>());
+        // The trigger module opts in to the module auto-discovery, so the engine services exist without AddTriggers.
+        Assert.That(host.Services.GetRequiredService<ITriggerService>(), Is.Not.Null);
     }
 
     [Test]
-    public async Task AddTriggers_twice_fails_at_startup()
+    public async Task AddTriggers_twice_applies_the_module_exactly_once()
     {
         var hostBuilder = Host.CreateApplicationBuilder();
         hostBuilder.Services.AddInvokable(configure =>
@@ -131,8 +132,8 @@ public class TriggerModuleTests
 
         using var host = hostBuilder.Build();
 
-        var failure = Assert.Throws<InvokableConfigurationException>(() => host.Services.GetRequiredService<IInvokableModuleManager>());
-        Assert.That(failure!.Message, Does.Contain("already registered"));
+        // A module type is applied at most once; the repeated registration is ignored instead of failing at startup.
+        Assert.That(host.Services.GetRequiredService<IInvokableModuleManager>().Modules.OfType<TriggerModule>().Count(), Is.EqualTo(1));
     }
 
     private static TriggerModule ResolveModule(IHost host)
