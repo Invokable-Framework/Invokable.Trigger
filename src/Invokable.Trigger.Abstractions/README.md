@@ -1,24 +1,80 @@
 # Invokable.Trigger.Abstractions
 
-Triggers and filters for [Invokable.Core](https://github.com/Invokable-Framework/Invokable.Core) — a small, extensible job-execution library for .NET. This package provides everything required to execute triggers: the trigger contracts, the trigger engine, the trigger and filter services, and the builder DSL that attaches the trigger configuration of a job.
+Triggers and filters for [Invokable.Core](https://github.com/Invokable-Framework/Invokable.Core) — a small, extensible job-execution library for .NET. This package provides everything required to execute triggers: the contracts, the trigger engine, the trigger and filter services, and the builder DSL that attaches the trigger configuration of a job. Extension authors with their own triggers reference this package only — it carries no ASP.NET dependency.
 
-- **A trigger decides on its own** whether it fires — a boolean decision, or a point in time when it should run.
-- **A filter can prevent** the execution a trigger requested; one trigger carries any number of filters.
-- **The configuration is a feature of the job** — `.Triggers(...)` on the job description builder attaches it, and with [Invokable.Storages](../../Invokable.Storages/README.md) enabled it survives application restarts automatically.
+## The mental model
 
-## Status
+- **A trigger decides on its own** whether it fires — a boolean decision per evaluation (`ITrigger`), or a point in time the engine sleeps until (`IScheduledTrigger`). The engine does not deduplicate firings; a trigger that must not fire twice keeps that state itself.
+- **A filter can prevent** the execution a trigger requested (`ITriggerFilter`); the filters of a trigger run in declaration order and a single veto stops the execution.
+- **The configuration is a feature of the job** — `.Triggers(...)` on the job description builder attaches it, and with [Invokable.Storages](../../Invokable.Storages/README.md) enabled it survives application restarts (the database wins over the code).
+- **The engine runs inside the application** — a hosted service that evaluates the registered triggers and executes the jobs through `IJobService`; every firing appears as a job task in the dashboard and the REST API.
 
-In development — the project structure is set up; the contracts, the engine, and the standard triggers are implemented in the current round.
+## Getting started
 
-## Development
+```csharp
+services.AddInvokable(configure =>
+{
+    configure.AddTriggers();   // the engine and its services — without it the configuration is inert
 
-While the Invokable packages are not published to nuget.org, they are packed into the local feed of this repository (`nuget.config` resolves `./local-feed` first):
-
-```bash
-dotnet pack ../Invokable.Core/src/Invokable.Abstractions/Invokable.Abstractions.csproj -o local-feed
-dotnet pack ../Invokable.Core/src/Invokable/Invokable.csproj -o local-feed
-dotnet pack src/Invokable.Trigger.Abstractions/Invokable.Trigger.Abstractions.csproj -p:UseLocalInvokable=false -o local-feed
-dotnet pack src/Invokable.Trigger/Invokable.Trigger.csproj -p:UseLocalInvokable=false -o local-feed
+    configure.ConfigureJobs(jobs =>
+    {
+        jobs.Add<MyWorker>(worker => worker.RunAsync)
+            .Id("my-job")
+            .Triggers(triggers => triggers
+                .Trigger(trigger => trigger.Interval(TimeSpan.FromMinutes(5))
+                    .TimeWindowFilter("08:00", "18:00")));
+    });
+});
 ```
 
-Inside the umbrella repository the `UseLocalInvokable` switch builds against the local `Invokable.Core` projects instead of the packages; standalone repository builds (and CI) do not see the switch and fall back to the `PackageReference` entries — they restore from the local feed or nuget.org. The CI, nightly, and release workflows of the repository build `Invokable.Trigger.slnx` in Release with both test projects.
+The trigger and its filters chain on the same trigger-scoped builder; every `.Trigger(...)` call scopes another trigger. A job may carry several triggers — including the same trigger more than once; the trigger implements its own protection.
+
+## Writing your own trigger
+
+Implement `ITrigger` and hang a fluent method on the trigger-scoped builder:
+
+```csharp
+public sealed record HeartbeatOptions(int EverySeconds);
+
+public sealed class HeartbeatTrigger : ITrigger
+{
+	private readonly int everySeconds;
+	private DateTime? lastFired;
+
+	public HeartbeatTrigger(HeartbeatOptions options) => everySeconds = options.EverySeconds;
+
+	public Task<bool> ShouldTriggerAsync(TriggerContext context, CancellationToken cancellationToken = default)
+	{
+		var now = DateTime.UtcNow;
+		if (lastFired.HasValue && now - lastFired.Value < TimeSpan.FromSeconds(everySeconds))
+		{
+			return Task.FromResult(false);
+		}
+
+		lastFired = now;
+		return Task.FromResult(true);
+	}
+}
+
+public static class HeartbeatBuilderExtensions
+{
+	public static IJobTriggerBuilder Heartbeat(this IJobTriggerBuilder builder, int everySeconds)
+		=> builder.AddTrigger(typeof(HeartbeatTrigger), typeof(HeartbeatOptions),
+			JsonSerializer.Serialize(new HeartbeatOptions(everySeconds), TriggerJsonOptions.SerializerOptions));
+}
+```
+
+The engine creates one trigger instance per job and definition through constructor injection — the options are deserialized from the configuration and passed as a constructor argument, alongside any service the trigger declares. `IScheduledTrigger` additionally announces its next UTC occurrence, and the engine sleeps until then instead of polling. Triggers resolve their time through `TimeProvider`; the host may replace the system source.
+
+## How it runs
+
+- **Materialization** — the module reads the trigger feature of every job in its `ConfigureJob` callback, after the persisted state was restored, and registers the trigger instances with their filters. The registration is idempotent: a job that no longer declares triggers loses them.
+- **Evaluation** — the engine evaluates every registration at most once per `TriggerOptions.TickInterval` (default one second); scheduled triggers shorten the wait to their next occurrence. A disabled job is skipped before its trigger is asked.
+- **Failure tolerance** — a failing trigger or filter is logged and skipped; the loop never blocks the execution pipeline. A removed job cleans up its registrations.
+
+## Packages
+
+| Package | Purpose |
+|---|---|
+| `Invokable.Trigger.Abstractions` | The contracts, the engine, the services, and the DSL — everything to execute triggers. |
+| `Invokable.Trigger` | The standard set: interval and daily triggers plus a time-window filter. |

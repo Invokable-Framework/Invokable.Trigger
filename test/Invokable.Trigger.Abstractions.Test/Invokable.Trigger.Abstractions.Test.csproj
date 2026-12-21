@@ -24,17 +24,34 @@
 		<PackageReference Include="NUnit3TestAdapter" Version="6.3.1" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<!-- The tests build real hosts; hosting carries the generic host and the full DI container. -->
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="[8.0.0, )" />
+	</ItemGroup>
+
 	<ItemGroup Condition="'$(UseLocalInvokable)' == 'true'">
 		<!-- Development under the umbrella solution: local projects. -->
 		<ProjectReference Include="..\..\src\Invokable.Trigger.Abstractions\Invokable.Trigger.Abstractions.csproj" />
+		<ProjectReference Include="..\..\src\Invokable.Trigger\Invokable.Trigger.csproj" />
 		<!-- The engine tests run against the real Invokable job services. -->
 		<ProjectReference Include="..\..\..\Invokable.Core\src\Invokable\Invokable.csproj" />
+		<!-- The persistence tests run the trigger feature through the real storage. -->
+		<ProjectReference Include="..\..\..\Invokable.Storages\src\Invokable.Storages\Invokable.Storages.csproj" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(UseLocalInvokable)' != 'true'">
 		<!-- Standalone repository builds and CI: NuGet packages. -->
 		<PackageReference Include="Invokable.Trigger.Abstractions" Version="0.1.0" />
+		<PackageReference Include="Invokable.Trigger" Version="0.1.0" />
 		<PackageReference Include="Invokable" Version="0.1.0" />
+		<PackageReference Include="Invokable.Storages" Version="0.1.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The host brings the database provider; the tests use SQLite. -->
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="[10.0.0, )" />
+		<!-- Pins the SQLite native library above the vulnerable versions (GHSA-2m69-gcr7-jv3q, fixed in 2.1.12). -->
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
 	</ItemGroup>
 
 	<ItemGroup>
