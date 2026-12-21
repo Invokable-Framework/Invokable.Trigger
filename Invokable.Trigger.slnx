@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Invokable.Trigger.Abstractions/Invokable.Trigger.Abstractions.csproj" />
+    <Project Path="src/Invokable.Trigger/Invokable.Trigger.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Invokable.Trigger.Abstractions.Test/Invokable.Trigger.Abstractions.Test.csproj" />
+    <Project Path="test/Invokable.Trigger.Test/Invokable.Trigger.Test.csproj" />
+  </Folder>
+</Solution>

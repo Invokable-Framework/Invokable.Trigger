@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="coverlet.collector" Version="10.1.1">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+		<PackageReference Include="Moq" Version="4.21.0" />
+		<PackageReference Include="NUnit" Version="5.0.0" />
+		<PackageReference Include="NUnit.Analyzers" Version="4.15.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="NUnit3TestAdapter" Version="6.3.1" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(UseLocalInvokable)' == 'true'">
+		<!-- Development under the umbrella solution: local projects. -->
+		<ProjectReference Include="..\..\src\Invokable.Trigger\Invokable.Trigger.csproj" />
+		<!-- The trigger tests run against the real Invokable job services. -->
+		<ProjectReference Include="..\..\..\Invokable.Core\src\Invokable\Invokable.csproj" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(UseLocalInvokable)' != 'true'">
+		<!-- Standalone repository builds and CI: NuGet packages. -->
+		<PackageReference Include="Invokable.Trigger" Version="0.1.0" />
+		<PackageReference Include="Invokable" Version="0.1.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="NUnit.Framework" />
+	</ItemGroup>
+
+</Project>

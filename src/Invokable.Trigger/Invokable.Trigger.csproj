@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net11.0;net10.0;net9.0;net8.0</TargetFrameworks>
+		<PackageId>Invokable.Trigger</PackageId>
+		<Description>The standard triggers and filters of Invokable.Trigger — interval and daily triggers plus a time-window filter.</Description>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+	</PropertyGroup>
+
+	<ItemGroup Condition="'$(UseLocalInvokable)' == 'true'">
+		<!-- Development under the umbrella solution: local projects. -->
+		<ProjectReference Include="..\Invokable.Trigger.Abstractions\Invokable.Trigger.Abstractions.csproj" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(UseLocalInvokable)' != 'true'">
+		<!-- Standalone repository builds and CI: NuGet packages. -->
+		<PackageReference Include="Invokable.Trigger.Abstractions" Version="0.1.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\..\README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
+</Project>
