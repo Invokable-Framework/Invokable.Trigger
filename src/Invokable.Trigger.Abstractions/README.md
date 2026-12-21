@@ -72,6 +72,14 @@ The engine creates one trigger instance per job and definition through construct
 - **Evaluation** — the engine evaluates every registration at most once per `TriggerOptions.TickInterval` (default one second); scheduled triggers shorten the wait to their next occurrence. A disabled job is skipped before its trigger is asked.
 - **Failure tolerance** — a failing trigger or filter is logged and skipped; the loop never blocks the execution pipeline. A removed job cleans up its registrations.
 
+## Configuration dialogs
+
+The package provides the **triggers dialog** — the dashboard form that edits the trigger configuration of a job behind its gear button. It is registered together with the engine through `AddTriggers()`, renders one entry per configured trigger, and adds new triggers through a type picker.
+
+Each trigger and filter type provides its entry form through a **dialog class** (`ITriggerDialog` / `ITriggerFilterDialog`, base `TriggerDialog<TOptions>` / `TriggerFilterDialog<TOptions>`): the fields describe the options, and load and submit are mechanical — the configuration deserializes into the options, the validation runs, and the options serialize back. The dialogs of the standard set live in the [Invokable.Trigger](../Invokable.Trigger/README.md) package (`AddStandardTriggerDialogs()`); a trigger author registers their own dialog through dependency injection, and a trigger type without a dialog falls back to a JSON editor of its raw configuration.
+
+Saving the dialog persists the feature (with Invokable.Storages enabled) **and applies it to the running application immediately** — the same registration path the startup uses, shared through the `TriggerRegistrationService`. The form fields of one entry address their options through structured keys (`triggers[0].interval`), which the dashboard collects as a tree.
+
 ## Packages
 
 | Package | Purpose |

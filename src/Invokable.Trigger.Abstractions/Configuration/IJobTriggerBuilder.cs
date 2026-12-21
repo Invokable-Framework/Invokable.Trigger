@@ -1,3 +1,4 @@
+using Invokable.Filter;
 using System;
 
 namespace Invokable.Trigger.Configuration;
@@ -10,7 +11,7 @@ public interface IJobTriggerBuilder
     /// <param name="optionsType">The type of the options the trigger receives through its constructor, or <see langword="null"/> when it takes no configuration.</param>
     /// <param name="configJson">The JSON configuration of the options, or <see langword="null"/>.</param>
     /// <returns>The same builder, allowing further declarations to be chained.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when this scope already declares a trigger; another trigger belongs into its own <see cref="IJobTriggersBuilder.Trigger"/> scope.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when this scope already declares a trigger; another trigger belongs into its own job builder <c>Trigger</c> call.</exception>
     IJobTriggerBuilder AddTrigger(Type triggerType, Type? optionsType = null, string? configJson = null);
 
     /// <summary>Adds a filter to the trigger of this scope; the plumbing of the filter extensions.</summary>

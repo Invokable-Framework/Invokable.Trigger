@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Invokable.Trigger.Configuration;
 
-/// <summary>The trigger-scoped builder of one <see cref="IJobTriggersBuilder.Trigger"/> call; the trigger and its filters are collected here.</summary>
+/// <summary>The trigger-scoped builder of one job builder <c>Trigger</c> call; the trigger and its filters are collected here.</summary>
 public sealed class JobTriggerBuilder : IJobTriggerBuilder
 {
     private readonly List<TriggerFilterDefinition> filters = new List<TriggerFilterDefinition>();

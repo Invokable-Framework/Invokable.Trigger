@@ -1,4 +1,4 @@
-namespace Invokable.Trigger;
+namespace Invokable.Filter;
 
 /// <summary>The options of the time-window filter.</summary>
 /// <param name="Start">The UTC start of the window, inclusive.</param>

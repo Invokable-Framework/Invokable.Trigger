@@ -1,6 +1,7 @@
 using Invokable;
 using Invokable.Service;
 using Invokable.Trigger.Configuration;
+using Invokable.Filter;
 using Invokable.Trigger.Service;
 using Microsoft.Extensions.Hosting;
 using Moq;
@@ -187,7 +188,7 @@ public class TriggerEngineTests
             configure.ConfigureJobs(jobs => jobs
                 .Add((Func<Task>)(async () => executed.TrySetResult()))
                 .Id("loop-job")
-                .Triggers(triggers => triggers.Trigger(scope => scope.AddTrigger(typeof(FakeTrigger)))));
+                .Trigger(scope => scope.AddTrigger(typeof(FakeTrigger))));
             configure.AddTriggers(options => options.TickInterval = TimeSpan.FromMilliseconds(50));
         });
 

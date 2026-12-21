@@ -40,8 +40,8 @@ public class TriggerPersistenceTests
             configure.ConfigureJobs(jobs => jobs
                 .Add<TestWorker>(worker => worker.RunAsync)
                 .Id("test-job")
-                .Triggers(triggers => triggers.Trigger(scope => scope
-                    .AddTrigger(typeof(TestTrigger), typeof(TestTriggerOptions), """{"value":1}"""))));
+                .Trigger(scope => scope
+                    .AddTrigger(typeof(TestTrigger), typeof(TestTriggerOptions), """{"value":1}""")));
             configure.AddTriggers();
         });
         hostBuilder.Services.AddSingleton<IJobFeatureStore>(store.Object);
@@ -71,9 +71,8 @@ public class TriggerPersistenceTests
             using (var hostA = CreateHost(databaseFile, jobs => jobs
                 .Add<TestWorker>(worker => worker.RunAsync)
                 .Id("test-job")
-                .Triggers(triggers => triggers
-                    .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger)))
-                    .Trigger(scope => scope.Interval(TimeSpan.FromMinutes(5))))))
+                .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger)))
+                .Trigger(scope => scope.Interval(TimeSpan.FromMinutes(5)))))
             {
                 await hostA.StartAsync();
                 try
@@ -90,7 +89,7 @@ public class TriggerPersistenceTests
             using (var hostB = CreateHost(databaseFile, jobs => jobs
                 .Add<TestWorker>(worker => worker.RunAsync)
                 .Id("test-job")
-                .Triggers(triggers => triggers.Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger))))))
+                .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger)))))
             {
                 await hostB.StartAsync();
                 try
@@ -121,7 +120,7 @@ public class TriggerPersistenceTests
             using var host = CreateHost(databaseFile, jobs =>
             {
                 jobs.Add<TestWorker>(worker => worker.RunAsync).Id("with-triggers")
-                    .Triggers(triggers => triggers.Trigger(scope => scope.Interval(TimeSpan.FromMinutes(5))));
+                    .Trigger(scope => scope.Interval(TimeSpan.FromMinutes(5)));
                 jobs.Add<TestWorker>(worker => worker.RunAsync).Id("without-triggers");
             });
 

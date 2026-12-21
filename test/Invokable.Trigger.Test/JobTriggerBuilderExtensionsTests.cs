@@ -1,5 +1,7 @@
+using Invokable.Filter;
 using Invokable.Trigger;
 using Invokable.Trigger.Configuration;
+using Invokable.Trigger.Dialogs;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Threading.Tasks;
@@ -18,9 +20,9 @@ public class JobTriggerBuilderExtensionsTests
             .AddSingleton<TimeProvider>(timeProvider)
             .BuildServiceProvider();
 
-        var triggers = new JobTriggersBuilder();
-        triggers.Trigger(scope => scope.Interval(TimeSpan.FromHours(1)));
-        var definition = triggers.Build()[0];
+        var scope = new JobTriggerBuilder();
+        scope.Interval(TimeSpan.FromHours(1));
+        var definition = scope.Build();
 
         Assert.That(definition.TriggerType, Is.EqualTo(typeof(IntervalTrigger).FullName));
         Assert.That(definition.OptionsType, Is.EqualTo(typeof(IntervalOptions).FullName));
@@ -40,9 +42,9 @@ public class JobTriggerBuilderExtensionsTests
     {
         using var provider = new ServiceCollection().BuildServiceProvider();
 
-        var triggers = new JobTriggersBuilder();
-        triggers.Trigger(scope => scope.Interval(TimeSpan.FromHours(1)));
-        var trigger = TriggerFactory.CreateTrigger(provider, triggers.Build()[0]);
+        var scope = new JobTriggerBuilder();
+        scope.Interval(TimeSpan.FromHours(1));
+        var trigger = TriggerFactory.CreateTrigger(provider, scope.Build());
 
         Assert.That(await trigger.ShouldTriggerAsync(new TriggerContext(null!, null)), Is.True);
     }
@@ -55,9 +57,9 @@ public class JobTriggerBuilderExtensionsTests
             .AddSingleton<TimeProvider>(timeProvider)
             .BuildServiceProvider();
 
-        var triggers = new JobTriggersBuilder();
-        triggers.Trigger(scope => scope.Daily("10:00"));
-        var definition = triggers.Build()[0];
+        var scope = new JobTriggerBuilder();
+        scope.Daily("10:00");
+        var definition = scope.Build();
 
         Assert.That(definition.TriggerType, Is.EqualTo(typeof(DailyTrigger).FullName));
 
@@ -69,9 +71,9 @@ public class JobTriggerBuilderExtensionsTests
     [Test]
     public void Daily_rejects_an_invalid_time()
     {
-        var triggers = new JobTriggersBuilder();
+        var scope = new JobTriggerBuilder();
 
-        Assert.That(() => triggers.Trigger(scope => scope.Daily("25:99")), Throws.TypeOf<ArgumentException>());
+        Assert.That(() => scope.Daily("25:99"), Throws.TypeOf<ArgumentException>());
     }
 
     [Test]
@@ -82,9 +84,9 @@ public class JobTriggerBuilderExtensionsTests
             .AddSingleton<TimeProvider>(timeProvider)
             .BuildServiceProvider();
 
-        var triggers = new JobTriggersBuilder();
-        triggers.Trigger(scope => scope.Interval(TimeSpan.FromHours(1)).TimeWindowFilter("10:00", "12:00"));
-        var definition = triggers.Build()[0];
+        var scope = new JobTriggerBuilder();
+        scope.Interval(TimeSpan.FromHours(1)).TimeWindowFilter("10:00", "12:00");
+        var definition = scope.Build();
 
         Assert.That(definition.Filters, Has.Count.EqualTo(1));
         Assert.That(definition.Filters[0].FilterType, Is.EqualTo(typeof(TimeWindowFilter).FullName));
@@ -93,16 +95,16 @@ public class JobTriggerBuilderExtensionsTests
         var context = new TriggerContext(null!, null);
 
         Assert.That(await filter.ShouldExecuteAsync(context), Is.True);
-        timeProvider.Now = Base.AddHours(4); // 13:00 UTC — outside the serialized window
+        timeProvider.Now = Base.AddHours(4); // 19:00 UTC — outside the serialized window
         Assert.That(await filter.ShouldExecuteAsync(context), Is.False);
     }
 
     [Test]
     public void TimeWindowFilter_rejects_invalid_times()
     {
-        var triggers = new JobTriggersBuilder();
+        var scope = new JobTriggerBuilder();
 
-        Assert.That(() => triggers.Trigger(scope => scope.TimeWindowFilter("abc", "12:00")), Throws.TypeOf<ArgumentException>());
-        Assert.That(() => triggers.Trigger(scope => scope.TimeWindowFilter("10:00", "")), Throws.TypeOf<ArgumentException>());
+        Assert.That(() => scope.TimeWindowFilter("abc", "12:00"), Throws.TypeOf<ArgumentException>());
+        Assert.That(() => scope.TimeWindowFilter("10:00", ""), Throws.TypeOf<ArgumentException>());
     }
 }

@@ -1,7 +1,8 @@
+using Invokable.Trigger;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Invokable.Trigger;
+namespace Invokable.Filter;
 
 /// <summary>Can prevent the execution a trigger requested; a single veto stops the execution.</summary>
 public interface ITriggerFilter

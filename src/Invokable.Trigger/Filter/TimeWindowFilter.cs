@@ -1,8 +1,9 @@
+using Invokable.Trigger;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Invokable.Trigger;
+namespace Invokable.Filter;
 
 /// <summary>Vetoes executions outside the configured UTC time window; the window is start-inclusive and end-exclusive and may cross midnight.</summary>
 public sealed class TimeWindowFilter : ITriggerFilter

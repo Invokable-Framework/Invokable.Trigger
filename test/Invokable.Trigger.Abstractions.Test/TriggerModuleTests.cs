@@ -3,6 +3,7 @@ using Invokable.Exceptions;
 using Invokable.Module;
 using Invokable.Service;
 using Invokable.Trigger.Configuration;
+using Invokable.Filter;
 using Invokable.Trigger.Service;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -34,9 +35,9 @@ public class TriggerModuleTests
         using var host = CreateHost(configureJobs: jobs => jobs
             .Add<TestWorker>(worker => worker.RunAsync)
             .Id("test-job")
-            .Triggers(triggers => triggers.Trigger(scope => scope
+            .Trigger(scope => scope
                 .AddTrigger(typeof(TestTrigger), typeof(TestTriggerOptions), """{"value":42}""")
-                .AddFilter(typeof(TestFilter), typeof(TestFilterOptions), """{"name":"hq"}"""))));
+                .AddFilter(typeof(TestFilter), typeof(TestFilterOptions), """{"name":"hq"}""")));
 
         var module = ResolveModule(host);
         module.ConfigureJob(host.Services, host.Services.GetRequiredService<IJobService>().Find("test-job")!);
@@ -60,9 +61,8 @@ public class TriggerModuleTests
         using var host = CreateHost(configureJobs: jobs => jobs
             .Add<TestWorker>(worker => worker.RunAsync)
             .Id("test-job")
-            .Triggers(triggers => triggers
-                .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger)))
-                .Trigger(scope => scope.AddTrigger(typeof(TestTrigger), typeof(TestTriggerOptions), """{"value":42}"""))));
+            .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger)))
+            .Trigger(scope => scope.AddTrigger(typeof(TestTrigger), typeof(TestTriggerOptions), """{"value":42}""")));
 
         var module = ResolveModule(host);
         var job = host.Services.GetRequiredService<IJobService>().Find("test-job")!;
@@ -88,7 +88,7 @@ public class TriggerModuleTests
         using var host = CreateHost(configureJobs: jobs => jobs
             .Add<TestWorker>(worker => worker.RunAsync)
             .Id("test-job")
-            .Triggers(triggers => triggers.Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger)))));
+            .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger))));
 
         var module = ResolveModule(host);
         var job = host.Services.GetRequiredService<IJobService>().Find("test-job")!;
@@ -112,7 +112,7 @@ public class TriggerModuleTests
         hostBuilder.Services.AddInvokable(configure => configure.ConfigureJobs(jobs => jobs
             .Add<TestWorker>(worker => worker.RunAsync)
             .Id("test-job")
-            .Triggers(triggers => triggers.Trigger(scope => scope.AddTrigger(typeof(TestTrigger))))));
+            .Trigger(scope => scope.AddTrigger(typeof(TestTrigger)))));
 
         using var host = hostBuilder.Build();
 

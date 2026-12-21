@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Invokable.Trigger.Service;
+namespace Invokable.Filter;
 
 /// <summary>Stores the filter instances of the trigger registrations; the trigger engine evaluates them in order.</summary>
 public interface ITriggerFilterService

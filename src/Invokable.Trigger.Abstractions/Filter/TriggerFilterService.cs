@@ -1,10 +1,9 @@
-using Invokable.Trigger;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Invokable.Trigger.Service;
+namespace Invokable.Filter;
 
 /// <summary>Keeps the filter instances of the trigger registrations in memory; sets with the same job and key replace each other.</summary>
 public sealed class TriggerFilterService : ITriggerFilterService

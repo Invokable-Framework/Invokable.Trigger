@@ -1,12 +1,14 @@
 using Invokable.Configuration;
+using Invokable.Filter;
 using Invokable.Module;
 using Invokable.Service;
 using Invokable.Trigger.Configuration;
+using Invokable.Trigger.Dialogs;
 using Invokable.Trigger.Service;
+using Invokable.WebService.UI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System;
-using System.Globalization;
 using System.Linq;
 
 namespace Invokable.Trigger;
@@ -28,8 +30,14 @@ public sealed class TriggerModule : IInvokableModule
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<ITriggerService, TriggerService>();
         services.TryAddSingleton<ITriggerFilterService, TriggerFilterService>();
+        services.TryAddSingleton<TriggerRegistrationService>();
         services.TryAddSingleton<TriggerEngine>();
         services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<TriggerEngine>());
+
+        // The triggers dialog edits the trigger configuration in the dashboard; the provider contributes it to the dialog catalog.
+        // Add — not TryAdd: several providers contribute their dialogs to the catalog (the dashboard registers its own as well).
+        services.TryAddSingleton<TriggersDialog>();
+        services.AddSingleton<IDialogProvider, TriggerDialogsProvider>();
     }
 
     /// <inheritdoc />
@@ -38,35 +46,15 @@ public sealed class TriggerModule : IInvokableModule
     }
 
     /// <inheritdoc />
-    /// <remarks>Reads the trigger feature of the job and (re)registers the trigger instances with their filters. A job without the feature loses its registrations.</remarks>
+    /// <remarks>Reads the trigger feature of the job and applies it to the runtime registries through the shared registration service. A job without the feature loses its registrations.</remarks>
     public void ConfigureJob(IServiceProvider serviceProvider, IJob job)
     {
         ArgumentNullException.ThrowIfNull(serviceProvider);
         ArgumentNullException.ThrowIfNull(job);
 
-        var triggerService = serviceProvider.GetRequiredService<ITriggerService>();
-        var filterService = serviceProvider.GetRequiredService<ITriggerFilterService>();
         var featureService = serviceProvider.GetService<IJobFeatureService>();
-
         var feature = featureService?.GetFeatureAsync<TriggersFeature>(job.Id).GetAwaiter().GetResult();
-        if (feature is null || feature.Triggers.Count == 0)
-        {
-            triggerService.Remove(job.Id);
-            filterService.Remove(job.Id);
-            return;
-        }
 
-        // The registration replaces the whole previous set, so a changed configuration cannot leave stale keys behind.
-        triggerService.Remove(job.Id);
-        filterService.Remove(job.Id);
-
-        var key = 0;
-        foreach (var definition in feature.Triggers)
-        {
-            var triggerKey = key.ToString(CultureInfo.InvariantCulture);
-            triggerService.Register(job.Id, triggerKey, TriggerFactory.CreateTrigger(serviceProvider, definition));
-            filterService.Register(job.Id, triggerKey, definition.Filters.Select(filter => TriggerFactory.CreateFilter(serviceProvider, filter)).ToArray());
-            key++;
-        }
+        serviceProvider.GetRequiredService<TriggerRegistrationService>().Apply(serviceProvider, job.Id, feature);
     }
 }
