@@ -29,7 +29,6 @@ public sealed class TriggersDialog : JobDialog<TriggersValues>
     private const string ConfigFieldName = "config";
 
     private readonly IJobFeatureService featureService;
-    private readonly IJobFeatureStore? featureStore;
     private readonly TriggerRegistrationService registrationService;
     private readonly IReadOnlyList<ITriggerDialog> triggerDialogs;
     private readonly IReadOnlyList<ITriggerFilterDialog> filterDialogs;
@@ -39,16 +38,14 @@ public sealed class TriggersDialog : JobDialog<TriggersValues>
     /// <param name="featureService">Reads the persisted trigger feature of the job.</param>
     /// <param name="triggerDialogs">The registered trigger dialogs; they provide the fields of their trigger type.</param>
     /// <param name="filterDialogs">The registered filter dialogs; they provide the fields of their filter type.</param>
-    /// <param name="registrationService">Applies the feature to the runtime registries.</param>
-    /// <param name="featureStore">Persists the feature; without a store the changes apply to the running application only.</param>
+    /// <param name="registrationService">Commits the feature: the description, the store, and the runtime registrations.</param>
     /// <param name="logger">An optional logger.</param>
-    public TriggersDialog(IJobFeatureService featureService, IEnumerable<ITriggerDialog> triggerDialogs, IEnumerable<ITriggerFilterDialog> filterDialogs, TriggerRegistrationService registrationService, IJobFeatureStore? featureStore = null, ILogger<TriggersDialog>? logger = null)
+    public TriggersDialog(IJobFeatureService featureService, IEnumerable<ITriggerDialog> triggerDialogs, IEnumerable<ITriggerFilterDialog> filterDialogs, TriggerRegistrationService registrationService, ILogger<TriggersDialog>? logger = null)
     {
         this.featureService = featureService ?? throw new ArgumentNullException(nameof(featureService));
         this.triggerDialogs = triggerDialogs?.ToArray() ?? throw new ArgumentNullException(nameof(triggerDialogs));
         this.filterDialogs = filterDialogs?.ToArray() ?? throw new ArgumentNullException(nameof(filterDialogs));
         this.registrationService = registrationService ?? throw new ArgumentNullException(nameof(registrationService));
-        this.featureStore = featureStore;
         this.logger = logger ?? NullLogger<TriggersDialog>.Instance;
     }
 
@@ -159,27 +156,11 @@ public sealed class TriggersDialog : JobDialog<TriggersValues>
 
         var feature = new TriggersFeature(definitions);
 
-        // The feature service serves the in-memory descriptions; the dialog updates the description
-        // (the same place the startup restore writes to) and persists the feature as the durable archive.
-        foreach (var collection in context.Services.GetServices<JobDescriptionCollection>())
-        {
-            var description = collection.Find(context.JobId!);
-            if (description is not null)
-            {
-                description.Features[typeof(TriggersFeature)] = feature;
-            }
-        }
+        // The commit updates the in-memory description (the same place the startup restore writes to),
+        // persists the feature as the durable archive, and applies the registrations immediately.
+        await registrationService.CommitAsync(context.JobId!, feature, cancellationToken);
 
-        if (featureStore is not null)
-        {
-            await featureStore.UpsertForJobAsync(context.JobId!, typeof(TriggersFeature).FullName!, JsonSerializer.Serialize(feature, TriggerJsonOptions.SerializerOptions), cancellationToken);
-        }
-
-        registrationService.Apply(context.Services, context.JobId!, feature);
-
-        return DialogResult.Success(featureStore is not null
-            ? "The triggers were updated; the configuration survives restarts."
-            : "The triggers were updated for this run; no storage is configured, so they do not survive restarts.");
+        return DialogResult.Success("The triggers were updated.");
     }
 
     /// <inheritdoc />

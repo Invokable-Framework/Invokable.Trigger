@@ -1,6 +1,9 @@
 using Invokable.Configuration;
 using Invokable.Filter;
 using Invokable.Module;
+using Invokable.Observability;
+using Invokable.Trigger;
+using Invokable.Trigger.Dialogs;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 
@@ -18,7 +21,16 @@ public sealed class StandardTriggerDialogsModule : IInvokableModule
     {
         services.AddSingleton<ITriggerDialog, IntervalTriggerDialog>();
         services.AddSingleton<ITriggerDialog, DailyTriggerDialog>();
+        services.AddSingleton<ITriggerDialog, WeeklyTriggerDialog>();
+        services.AddSingleton<ITriggerDialog, AtTriggerDialog>();
+        services.AddSingleton<ITriggerDialog, AfterTriggerDialog>();
+        services.AddSingleton<ITriggerDialog, OnFailureDialog>();
+        services.AddSingleton<ITriggerDialog, FileTriggerDialog>();
+        services.AddSingleton<ITriggerDialog, EventTriggerDialog>();
+        services.AddSingleton<ITriggerDialog, JobEventTriggerDialog>();
         services.AddSingleton<ITriggerFilterDialog, TimeWindowFilterDialog>();
+        services.AddSingleton<ITriggerFilterDialog, DayOfWeekFilterDialog>();
+        services.AddSingleton<ITriggerFilterDialog, MaxExecutionsFilterDialog>();
     }
 
     /// <inheritdoc />

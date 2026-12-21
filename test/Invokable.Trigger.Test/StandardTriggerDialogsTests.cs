@@ -137,6 +137,9 @@ public class StandardTriggerDialogsTests
         var addSection = open.Schema.Sections[^1];
         var picker = addSection.Fields.Single(field => field.Key == "addType");
         Assert.That(picker.Kind, Is.EqualTo(FieldKind.Select));
-        Assert.That(picker.Options!.Select(option => option.Label), Is.EqualTo(new[] { "Interval", "Daily" }));
+        Assert.That(picker.Options!.Select(option => option.Label), Is.EqualTo(new[]
+        {
+            "Interval", "Daily", "Weekly", "At", "After", "On failure", "File watcher", "Event", "After job"
+        }));
     }
 }

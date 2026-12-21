@@ -1,6 +1,7 @@
 using Invokable.Configuration;
 using Invokable.Filter;
 using Invokable.Module;
+using Invokable.Observability;
 using Invokable.Service;
 using Invokable.Trigger.Configuration;
 using Invokable.Trigger.Dialogs;
@@ -31,8 +32,15 @@ public sealed class TriggerModule : IInvokableModule
         services.TryAddSingleton<ITriggerService, TriggerService>();
         services.TryAddSingleton<ITriggerFilterService, TriggerFilterService>();
         services.TryAddSingleton<TriggerRegistrationService>();
+        services.TryAddSingleton<TriggerSignalService>();
         services.TryAddSingleton<TriggerEngine>();
         services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<TriggerEngine>());
+
+        // The all-events bridge feeds every Invokable event into the signal service. The handler lookup
+        // resolves the exact service type, so the bridge is registered as an open generic: the container
+        // constructs one bridge per published event type — built-in and own domain events alike.
+        services.AddSingleton(typeof(IInvokableEventHandler<>), typeof(EventSignalHandler<>));
+        services.AddSingleton(new InvokableEventHandlerDescriptor(typeof(IInvokableEvent), typeof(EventSignalHandler<>)));
 
         // The triggers dialog edits the trigger configuration in the dashboard; the provider contributes it to the dialog catalog.
         // Add — not TryAdd: several providers contribute their dialogs to the catalog (the dashboard registers its own as well).
@@ -55,6 +63,6 @@ public sealed class TriggerModule : IInvokableModule
         var featureService = serviceProvider.GetService<IJobFeatureService>();
         var feature = featureService?.GetFeatureAsync<TriggersFeature>(job.Id).GetAwaiter().GetResult();
 
-        serviceProvider.GetRequiredService<TriggerRegistrationService>().Apply(serviceProvider, job.Id, feature);
+        serviceProvider.GetRequiredService<TriggerRegistrationService>().Apply(job.Id, feature);
     }
 }

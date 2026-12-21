@@ -6,8 +6,9 @@ Triggers and filters for [Invokable.Core](https://github.com/Invokable-Framework
 
 - **A trigger decides on its own** whether it fires — a boolean decision per evaluation (`ITrigger`), or a point in time the engine sleeps until (`IScheduledTrigger`). The engine does not deduplicate firings; a trigger that must not fire twice keeps that state itself.
 - **A filter can prevent** the execution a trigger requested (`ITriggerFilter`); the filters of a trigger run in declaration order and a single veto stops the execution.
-- **The configuration is a feature of the job** — `.Triggers(...)` on the job description builder attaches it, and with [Invokable.Storages](../../Invokable.Storages/README.md) enabled it survives application restarts (the database wins over the code).
+- **The configuration is a feature of the job** — `.Trigger(...)` on the job description builder attaches it, and with [Invokable.Storages](../../Invokable.Storages/README.md) enabled it survives application restarts (the database wins over the code).
 - **The engine runs inside the application** — a hosted service that evaluates the registered triggers and executes the jobs through `IJobService`; every firing appears as a job task in the dashboard and the REST API.
+- **Every event is a potential trigger** — the event bridge feeds all published events into the signal service; an event trigger consumes them since its last firing.
 
 ## Getting started
 
@@ -20,9 +21,8 @@ services.AddInvokable(configure =>
     {
         jobs.Add<MyWorker>(worker => worker.RunAsync)
             .Id("my-job")
-            .Triggers(triggers => triggers
-                .Trigger(trigger => trigger.Interval(TimeSpan.FromMinutes(5))
-                    .TimeWindowFilter("08:00", "18:00")));
+            .Trigger(trigger => trigger.Interval(TimeSpan.FromMinutes(5))
+                .TimeWindowFilter("08:00", "18:00"));
     });
 });
 ```
@@ -72,6 +72,14 @@ The engine creates one trigger instance per job and definition through construct
 - **Evaluation** — the engine evaluates every registration at most once per `TriggerOptions.TickInterval` (default one second); scheduled triggers shorten the wait to their next occurrence. A disabled job is skipped before its trigger is asked.
 - **Failure tolerance** — a failing trigger or filter is logged and skipped; the loop never blocks the execution pipeline. A removed job cleans up its registrations.
 
+## Events as triggers
+
+`AddTriggers()` registers the **event bridge** — a single `IInvokableEventHandler<IInvokableEvent>` that signals every published event to the `TriggerSignalService`. The handler contract is contravariant, so the one bridge matches every event registration: the built-in job execution events as well as own domain events reach the triggers without any per-event registration. The event trigger (`EventOptions`) consumes the signals since its last firing, filtered by event type and optionally by the source job; the job event trigger (`JobEventOptions`) filters the job execution events by their lifecycle kind — the successor chain.
+
+## Targeted services
+
+Besides the dialogs, every trigger and filter type can provide a **service** — the programmatic configuration path for developers. The base classes `TriggerOptionsService<TTrigger, TOptions>` and `TriggerFilterOptionsService<TFilter, TOptions>` read, create, update, and remove the configuration of their type on jobs; the addressing is type-scoped (the index selects the n-th occurrence of that trigger type), and every change commits like a dialog save through the `TriggerRegistrationService`. The standard set ships its services in the [Invokable.Trigger](../Invokable.Trigger/README.md) package (`AddStandardTriggerServices()`).
+
 ## Configuration dialogs
 
 The package provides the **triggers dialog** — the dashboard form that edits the trigger configuration of a job behind its gear button. It is registered together with the engine through `AddTriggers()`, renders one entry per configured trigger, and adds new triggers through a type picker.
@@ -84,5 +92,5 @@ Saving the dialog persists the feature (with Invokable.Storages enabled) **and a
 
 | Package | Purpose |
 |---|---|
-| `Invokable.Trigger.Abstractions` | The contracts, the engine, the services, and the DSL — everything to execute triggers. |
-| `Invokable.Trigger` | The standard set: interval and daily triggers plus a time-window filter. |
+| `Invokable.Trigger.Abstractions` | The contracts, the engine, the services, the event bridge, and the DSL — everything to execute triggers. |
+| `Invokable.Trigger` | The standard set: the time-based, file-based, event-based, and failure-based triggers plus the filters, their dialogs, and their targeted services. |
