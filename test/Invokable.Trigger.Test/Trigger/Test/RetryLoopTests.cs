@@ -17,8 +17,7 @@ public class RetryLoopTests
     {
         var timeProvider = new TestTimeProvider();
         using var host = CreateHost(timeProvider, configureJobs: jobs => jobs
-            .Add<FailingWorker>(worker => worker.RunAsync)
-            .Id("retry-demo")
+            .Add<FailingWorker>("retry-demo", worker => worker.RunAsync)
             .Trigger(trigger => trigger.After(TimeSpan.FromSeconds(20)))
             .Trigger(trigger => trigger.OnFailure()
                 .MaxExecutions(3, TimeSpan.FromMinutes(10))));

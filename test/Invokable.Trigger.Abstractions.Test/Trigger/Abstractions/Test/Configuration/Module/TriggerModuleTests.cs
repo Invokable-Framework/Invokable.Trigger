@@ -14,7 +14,7 @@ public class TriggerModuleTests
     [Test]
     public async Task AddTriggers_registers_the_services_and_the_engine()
     {
-        using var host = CreateHost(configureJobs: jobs => jobs.Add<TestWorker>(worker => worker.RunAsync).Id("test-job"));
+        using var host = CreateHost(configureJobs: jobs => jobs.Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         var triggerService = host.Services.GetRequiredService<ITriggerService>();
         Assert.That(host.Services.GetRequiredService<ITriggerFilterService>(), Is.Not.Null);
@@ -29,8 +29,7 @@ public class TriggerModuleTests
     public async Task ConfigureJob_registers_the_triggers_and_filters_of_the_feature()
     {
         using var host = CreateHost(configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job")
+            .Add<TestWorker>("test-job", worker => worker.RunAsync)
             .Trigger(scope => scope
                 .AddTrigger(typeof(TestTrigger), typeof(TestTriggerOptions), """{"value":42}""")
                 .AddFilter(typeof(TestFilter), typeof(TestFilterOptions), """{"name":"hq"}""")));
@@ -55,8 +54,7 @@ public class TriggerModuleTests
     public async Task ConfigureJob_replaces_a_changed_configuration_without_stale_keys()
     {
         using var host = CreateHost(configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job")
+            .Add<TestWorker>("test-job", worker => worker.RunAsync)
             .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger)))
             .Trigger(scope => scope.AddTrigger(typeof(TestTrigger), typeof(TestTriggerOptions), """{"value":42}""")));
 
@@ -82,8 +80,7 @@ public class TriggerModuleTests
     public async Task ConfigureJob_clears_the_registrations_of_a_job_without_triggers()
     {
         using var host = CreateHost(configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job")
+            .Add<TestWorker>("test-job", worker => worker.RunAsync)
             .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger))));
 
         var module = ResolveModule(host);
@@ -106,8 +103,7 @@ public class TriggerModuleTests
     {
         var hostBuilder = Host.CreateApplicationBuilder();
         hostBuilder.Services.AddInvokable(configure => configure.ConfigureJobs(jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job")
+            .Add<TestWorker>("test-job", worker => worker.RunAsync)
             .Trigger(scope => scope.AddTrigger(typeof(TestTrigger)))));
 
         using var host = hostBuilder.Build();

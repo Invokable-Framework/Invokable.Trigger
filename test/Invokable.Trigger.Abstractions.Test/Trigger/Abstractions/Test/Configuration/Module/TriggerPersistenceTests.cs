@@ -35,8 +35,7 @@ public class TriggerPersistenceTests
         hostBuilder.Services.AddInvokable(configure =>
         {
             configure.ConfigureJobs(jobs => jobs
-                .Add<TestWorker>(worker => worker.RunAsync)
-                .Id("test-job")
+                .Add<TestWorker>("test-job", worker => worker.RunAsync)
                 .Trigger(scope => scope
                     .AddTrigger(typeof(TestTrigger), typeof(TestTriggerOptions), """{"value":1}""")));
         });
@@ -65,8 +64,7 @@ public class TriggerPersistenceTests
         {
             // Instance A — the code configures two triggers; the store bootstraps them.
             using (var hostA = CreateHost(databaseFile, jobs => jobs
-                .Add<TestWorker>(worker => worker.RunAsync)
-                .Id("test-job")
+                .Add<TestWorker>("test-job", worker => worker.RunAsync)
                 .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger)))
                 .Trigger(scope => scope.Interval(TimeSpan.FromMinutes(5)))))
             {
@@ -83,8 +81,7 @@ public class TriggerPersistenceTests
 
             // Instance B — the code configuration is reduced to one trigger; the database still carries two and wins.
             using (var hostB = CreateHost(databaseFile, jobs => jobs
-                .Add<TestWorker>(worker => worker.RunAsync)
-                .Id("test-job")
+                .Add<TestWorker>("test-job", worker => worker.RunAsync)
                 .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger)))))
             {
                 await hostB.StartAsync();
@@ -115,9 +112,9 @@ public class TriggerPersistenceTests
         {
             using var host = CreateHost(databaseFile, jobs =>
             {
-                jobs.Add<TestWorker>(worker => worker.RunAsync).Id("with-triggers")
+                jobs.Add<TestWorker>("with-triggers", worker => worker.RunAsync)
                     .Trigger(scope => scope.Interval(TimeSpan.FromMinutes(5)));
-                jobs.Add<TestWorker>(worker => worker.RunAsync).Id("without-triggers");
+                jobs.Add<TestWorker>("without-triggers", worker => worker.RunAsync);
             });
 
             await host.StartAsync();

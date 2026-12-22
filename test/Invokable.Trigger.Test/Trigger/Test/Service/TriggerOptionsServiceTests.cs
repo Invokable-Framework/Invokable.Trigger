@@ -17,8 +17,7 @@ public class TriggerOptionsServiceTests
     {
         var store = new Mock<IJobFeatureStore>();
         using var host = CreateHost(store.Object, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job"));
+            .Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         var service = host.Services.GetRequiredService<IntervalTriggerService>();
         await service.CreateAsync("test-job", new IntervalOptions(TimeSpan.FromMinutes(5)));
@@ -45,8 +44,7 @@ public class TriggerOptionsServiceTests
     public async Task The_indexes_address_the_occurrences_of_the_trigger_type_type_scoped()
     {
         using var host = CreateHost(store: null, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job"));
+            .Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         var intervalService = host.Services.GetRequiredService<IntervalTriggerService>();
         await intervalService.CreateAsync("test-job", new IntervalOptions(TimeSpan.FromMinutes(5)));
@@ -68,8 +66,7 @@ public class TriggerOptionsServiceTests
     public async Task The_service_of_one_trigger_type_never_touches_the_triggers_of_another_type()
     {
         using var host = CreateHost(store: null, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job"));
+            .Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         var intervalService = host.Services.GetRequiredService<IntervalTriggerService>();
         var dailyService = host.Services.GetRequiredService<DailyTriggerService>();
@@ -88,8 +85,7 @@ public class TriggerOptionsServiceTests
     public async Task Remove_clears_the_registrations_of_the_job()
     {
         using var host = CreateHost(store: null, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job"));
+            .Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         var service = host.Services.GetRequiredService<IntervalTriggerService>();
         await service.CreateAsync("test-job", new IntervalOptions(TimeSpan.FromMinutes(5)));
@@ -103,8 +99,7 @@ public class TriggerOptionsServiceTests
     public void Update_and_remove_fail_fast_for_unknown_occurrences()
     {
         using var host = CreateHost(store: null, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job"));
+            .Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         var service = host.Services.GetRequiredService<IntervalTriggerService>();
 

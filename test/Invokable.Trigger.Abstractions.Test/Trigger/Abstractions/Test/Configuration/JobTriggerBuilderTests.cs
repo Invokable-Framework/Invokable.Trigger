@@ -51,8 +51,7 @@ public class JobTriggerBuilderTests
     {
         var hostBuilder = Host.CreateApplicationBuilder();
         hostBuilder.Services.AddInvokable(configure => configure.ConfigureJobs(jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job")
+            .Add<TestWorker>("test-job", worker => worker.RunAsync)
             .Trigger(scope => scope.AddTrigger(typeof(TestTrigger)))
             .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger)))));
 
@@ -72,8 +71,7 @@ public class JobTriggerBuilderTests
     {
         var hostBuilder = Host.CreateApplicationBuilder();
         hostBuilder.Services.AddInvokable(configure => configure.ConfigureJobs(jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job")
+            .Add<TestWorker>("test-job", worker => worker.RunAsync)
             .Trigger(scope => scope.AddTrigger(typeof(TestTrigger)))));
 
         using var host = hostBuilder.Build();

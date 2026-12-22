@@ -19,8 +19,7 @@ public class TriggerFilterOptionsServiceTests
         var store = new Mock<IJobFeatureStore>();
         var timeProvider = new TestTimeProvider { Now = new DateTimeOffset(2026, 12, 21, 11, 0, 0, TimeSpan.Zero) };
         using var host = CreateHost(store.Object, timeProvider, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job"));
+            .Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         await host.Services.GetRequiredService<IntervalTriggerService>().CreateAsync("test-job", new IntervalOptions(TimeSpan.FromMinutes(5)));
         await host.Services.GetRequiredService<TimeWindowFilterService>().AddAsync("test-job", new TimeWindowOptions(new TimeOnly(10, 0), new TimeOnly(12, 0)));
@@ -50,8 +49,7 @@ public class TriggerFilterOptionsServiceTests
     {
         var timeProvider = new TestTimeProvider { Now = new DateTimeOffset(2026, 12, 21, 11, 0, 0, TimeSpan.Zero) };
         using var host = CreateHost(null, timeProvider, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job"));
+            .Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         await host.Services.GetRequiredService<IntervalTriggerService>().CreateAsync("test-job", new IntervalOptions(TimeSpan.FromMinutes(5)));
         var windowService = host.Services.GetRequiredService<TimeWindowFilterService>();
@@ -78,8 +76,7 @@ public class TriggerFilterOptionsServiceTests
     public void Add_fails_fast_when_the_job_carries_no_trigger_at_the_position()
     {
         using var host = CreateHost(null, null, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job"));
+            .Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         var service = host.Services.GetRequiredService<TimeWindowFilterService>();
 
@@ -90,8 +87,7 @@ public class TriggerFilterOptionsServiceTests
     public async Task Read_returns_null_when_the_filter_or_the_trigger_is_absent()
     {
         using var host = CreateHost(null, null, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job"));
+            .Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         var service = host.Services.GetRequiredService<TimeWindowFilterService>();
         await host.Services.GetRequiredService<IntervalTriggerService>().CreateAsync("test-job", new IntervalOptions(TimeSpan.FromMinutes(5)));

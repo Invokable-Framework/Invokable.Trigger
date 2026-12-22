@@ -21,8 +21,7 @@ services.AddInvokable(configure =>
 
     configure.ConfigureJobs(jobs =>
     {
-        jobs.Add<MyWorker>(worker => worker.RunAsync)
-            .Id("my-job")
+        jobs.Add("my-job", worker => worker.RunAsync)
             .Trigger(trigger => trigger.Interval(TimeSpan.FromMinutes(5))
                 .TimeWindowFilter("08:00", "18:00"));
     });

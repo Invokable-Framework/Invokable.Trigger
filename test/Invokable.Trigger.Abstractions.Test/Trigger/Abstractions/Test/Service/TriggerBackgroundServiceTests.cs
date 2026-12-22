@@ -186,8 +186,7 @@ public class TriggerBackgroundServiceTests
         hostBuilder.Services.AddInvokable(configure =>
         {
             configure.ConfigureJobs(jobs => jobs
-                .Add((Func<Task>)(async () => executed.TrySetResult()))
-                .Id("loop-job")
+                .Add("loop-job", (Func<Task>)(async () => executed.TrySetResult()))
                 .Trigger(scope => scope.AddTrigger(typeof(FakeTrigger))));
             configure.AddInvokableModule<TriggerModule>(module => module.Options.TickInterval = TimeSpan.FromMilliseconds(50));
         });

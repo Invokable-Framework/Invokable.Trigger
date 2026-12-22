@@ -115,8 +115,7 @@ public class StandardTriggerDialogsTests
         hostBuilder.Services.AddInvokable(configure =>
         {
             configure.ConfigureJobs(jobs => jobs
-                .Add((Func<Task>)(() => Task.CompletedTask))
-                .Id("test-job")
+                .Add("test-job", (Func<Task>)(() => Task.CompletedTask))
                 .Trigger(scope => scope.Interval(TimeSpan.FromMinutes(5))));
         });
         hostBuilder.Services.AddSingleton<IDialogInvoker, DialogInvoker>();

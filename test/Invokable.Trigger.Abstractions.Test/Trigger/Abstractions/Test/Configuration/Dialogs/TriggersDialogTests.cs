@@ -22,8 +22,7 @@ public class TriggersDialogTests
     public async Task Open_returns_an_entry_per_configured_trigger_with_its_filters()
     {
         using var host = CreateHost(store: null, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job")
+            .Add<TestWorker>("test-job", worker => worker.RunAsync)
             .Trigger(scope => scope
                 .AddTrigger(typeof(TestTrigger), typeof(TestTriggerOptions), """{"value":3}""")
                 .AddFilter(typeof(TestFilter), typeof(TestFilterOptions), """{"name":"hq"}"""))
@@ -68,8 +67,7 @@ public class TriggersDialogTests
     {
         var store = new Mock<IJobFeatureStore>();
         using var host = CreateHost(store.Object, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job")
+            .Add<TestWorker>("test-job", worker => worker.RunAsync)
             .Trigger(scope => scope.AddTrigger(typeof(TestTrigger), typeof(TestTriggerOptions), """{"value":1}""")));
 
         var values = JsonSerializer.SerializeToElement(new
@@ -103,8 +101,7 @@ public class TriggersDialogTests
     {
         var store = new Mock<IJobFeatureStore>();
         using var host = CreateHost(store.Object, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job"));
+            .Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         var values = JsonSerializer.SerializeToElement(new
         {
@@ -126,8 +123,7 @@ public class TriggersDialogTests
     public async Task Add_appends_an_entry_and_the_response_carries_the_fresh_schema()
     {
         using var host = CreateHost(store: null, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job"));
+            .Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         var values = JsonSerializer.SerializeToElement(new
         {
@@ -153,8 +149,7 @@ public class TriggersDialogTests
     public async Task Remove_restructures_the_dialog()
     {
         using var host = CreateHost(store: null, configureJobs: jobs => jobs
-            .Add<TestWorker>(worker => worker.RunAsync)
-            .Id("test-job")
+            .Add<TestWorker>("test-job", worker => worker.RunAsync)
             .Trigger(scope => scope.AddTrigger(typeof(TestTrigger), typeof(TestTriggerOptions), """{"value":2}"""))
             .Trigger(scope => scope.AddTrigger(typeof(SimpleTrigger))));
 
@@ -180,7 +175,7 @@ public class TriggersDialogTests
     [Test]
     public async Task The_triggers_dialog_is_registered_by_AddTriggers()
     {
-        using var host = CreateHost(store: null, configureJobs: jobs => jobs.Add<TestWorker>(worker => worker.RunAsync).Id("test-job"));
+        using var host = CreateHost(store: null, configureJobs: jobs => jobs.Add<TestWorker>("test-job", worker => worker.RunAsync));
 
         var invoker = host.Services.GetRequiredService<IDialogInvoker>();
         var open = await invoker.OpenAsync(DialogId, "test-job", host.Services);

@@ -28,7 +28,7 @@ The standard triggers and filters of [Invokable.Trigger.Abstractions](../Invokab
 The filters chain on the trigger they belong to — for example the bounded retry loop: the job runs once through `.After(TimeSpan.FromSeconds(20))`, and a second trigger scope re-runs it after every failure, bounded by the max-executions filter:
 
 ```csharp
-.Id("retry-demo")
+jobs.Add("retry-demo", worker => worker.RunAsync)
 .Trigger(trigger => trigger.After(TimeSpan.FromSeconds(20)))
 .Trigger(trigger => trigger.OnFailure()
     .MaxExecutions(3, TimeSpan.FromMinutes(10)))
@@ -43,8 +43,7 @@ services.AddInvokable(configure =>
 {
     configure.ConfigureJobs(jobs =>
     {
-        jobs.Add<ReportWorker>(worker => worker.GenerateAsync)
-            .Id("report")
+        jobs.Add("report", worker => worker.GenerateAsync)
             .Trigger(trigger => trigger.Interval(TimeSpan.FromMinutes(5))
                 .TimeWindowFilter("08:00", "18:00"))
             .Trigger(trigger => trigger.Daily("22:00"));
@@ -65,8 +64,7 @@ await publisher.PublishAsync(new OrderReceivedEvent("42"));
 ```
 
 ```csharp
-jobs.Add<ProcessOrderWorker>(worker => worker.ProcessAsync)
-    .Id("process-order")
+jobs.Add("process-order", worker => worker.ProcessAsync)
     .Trigger(trigger => trigger.OnEvent<OrderReceivedEvent>());
 ```
 
