@@ -52,11 +52,11 @@ services.AddInvokable(configure =>
 });
 ```
 
-The explicit `configure.AddTriggers()` call remains for clarity or to configure the engine options; a module type is applied at most once, so both paths can be mixed. The trigger and its filters chain on the same trigger-scoped builder; every `.Trigger(...)` call scopes another trigger. With [Invokable.Storages](../../Invokable.Storages/README.md) enabled the configuration survives application restarts, and every firing appears as a job task in the dashboard.
+The trigger and its filters chain on the same trigger-scoped builder; every `.Trigger(...)` call scopes another trigger. With [Invokable.Storages](../../../Invokable.Storages/README.md) enabled the configuration survives application restarts, and every firing appears as a job task in the dashboard. The engine options (for example the evaluation tick interval) are configured through the module: `configure.AddInvokableModule<TriggerModule>(module => module.Options.TickInterval = ...)` — the auto-discovery applies an already-configured module exactly once.
 
 ## Events as triggers
 
-`AddTriggers()` registers an event bridge that feeds **every** Invokable event into the signal service — the built-in job execution events as well as own domain events. Publishing an event is all an application does:
+The trigger module registers an event bridge that feeds **every** Invokable event into the signal service — the built-in job execution events as well as own domain events. Publishing an event is all an application does:
 
 ```csharp
 public sealed record OrderReceivedEvent(string OrderId) : IInvokableEvent;
@@ -74,11 +74,7 @@ The job execution events drive the successor chains: `.OnJobEvent("nightly-repor
 
 ## Configuration dialogs
 
-The package ships the configuration dialogs of the standard set — one dialog per trigger and filter type, rendered by the [triggers dialog](../Invokable.Trigger.Abstractions/README.md) behind the gear button of a job. The dialogs and the targeted services load through the module auto-discovery; the explicit call remains optional:
-
-```csharp
-configure.AddStandardTriggerDialogs();   // optional — the module is auto-discovered
-```
+The package ships the configuration dialogs of the standard set — one dialog per trigger and filter type, rendered by the [triggers dialog](../Invokable.Trigger.Abstractions/README.md) behind the gear button of a job. The dialogs and the targeted services load through the module auto-discovery.
 
 The **Triggers** tab lists the configured triggers of the job — one entry per trigger with its fields and the fields of its filters — and adds new triggers through the type picker. Removing an entry restructures the dialog; **Save** validates, persists the configuration, and applies it to the running application immediately.
 
