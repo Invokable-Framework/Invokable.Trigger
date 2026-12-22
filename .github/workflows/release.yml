@@ -5,7 +5,31 @@ on:
     tags: [ 'v*' ]
 
 jobs:
+  test:
+    name: Test ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Invokable.Trigger.Abstractions.Test
+            project: test/Invokable.Trigger.Abstractions.Test/Invokable.Trigger.Abstractions.Test.csproj
+          - name: Invokable.Trigger.Test
+            project: test/Invokable.Trigger.Test/Invokable.Trigger.Test.csproj
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Test
+        run: dotnet test ${{ matrix.project }} -c Release
+
   publish:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -21,11 +45,6 @@ jobs:
 
       - name: Build
         run: dotnet build Invokable.Trigger.slnx -c Release --no-restore
-
-      - name: Test
-        run: |
-          dotnet test test/Invokable.Trigger.Abstractions.Test/Invokable.Trigger.Abstractions.Test.csproj -c Release --no-build
-          dotnet test test/Invokable.Trigger.Test/Invokable.Trigger.Test.csproj -c Release --no-build
 
       - name: Determine version from tag
         id: version
