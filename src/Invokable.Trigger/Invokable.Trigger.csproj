@@ -5,6 +5,7 @@
 		<PackageId>Invokable.Trigger</PackageId>
 		<Description>The standard triggers and filters of Invokable.Trigger — interval and daily triggers plus a time-window filter.</Description>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<RootNamespace>Invokable</RootNamespace>
 	</PropertyGroup>
 
 	<ItemGroup Condition="'$(UseLocalInvokable)' == 'true'">

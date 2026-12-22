@@ -1,15 +1,14 @@
 using Invokable.Configuration;
-using Invokable.Filter;
-using Invokable.Service;
-using Invokable.Trigger.Configuration;
+using Invokable.TriggerFilter;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Invokable.Trigger;
 
-namespace Invokable.Trigger.Service;
+namespace Invokable.Service;
 
 /// <summary>The targeted developer service of one trigger type: reads, creates, updates, and removes its configuration on jobs; every change commits like a dialog save — the description, the store, and the runtime registrations.</summary>
 /// <remarks>

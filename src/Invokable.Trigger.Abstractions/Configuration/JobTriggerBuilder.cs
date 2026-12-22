@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Invokable.Trigger.Configuration;
+namespace Invokable.Configuration;
 
 /// <summary>The trigger-scoped builder of one job builder <c>Trigger</c> call; the trigger and its filters are collected here.</summary>
 public sealed class JobTriggerBuilder : IJobTriggerBuilder

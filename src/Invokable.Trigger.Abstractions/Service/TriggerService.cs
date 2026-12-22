@@ -4,7 +4,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Invokable.Trigger.Service;
+namespace Invokable.Service;
 
 /// <summary>Keeps the trigger registrations of the jobs in memory; registrations with the same job and key replace each other.</summary>
 public sealed class TriggerService : ITriggerService

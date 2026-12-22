@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Invokable.Trigger;
+namespace Invokable.Service;
 
 /// <summary>One recorded signal of the trigger signal service.</summary>
 /// <param name="EventType">The full name of the event type that was signaled.</param>

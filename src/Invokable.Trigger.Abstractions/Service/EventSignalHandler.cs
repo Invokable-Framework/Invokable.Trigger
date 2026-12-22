@@ -1,10 +1,9 @@
 using Invokable.Observability;
-using Invokable.Trigger.Service;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Invokable.Trigger.Service;
+namespace Invokable.Service;
 
 /// <summary>Signals every event of its closed event type to the trigger signal service; the bridge that makes events usable as triggers.</summary>
 /// <remarks>

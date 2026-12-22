@@ -1,6 +1,7 @@
+using Invokable.Trigger;
 using System.Collections.Generic;
 
-namespace Invokable.Trigger.Service;
+namespace Invokable.Service;
 
 /// <summary>Stores the trigger registrations of the jobs; the trigger engine evaluates them.</summary>
 public interface ITriggerService

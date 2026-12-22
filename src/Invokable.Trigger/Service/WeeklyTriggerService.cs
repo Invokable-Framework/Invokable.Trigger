@@ -1,9 +1,8 @@
 using Invokable.Configuration;
-using Invokable.Service;
-using Invokable.Trigger.Service;
+using Invokable.Trigger;
 using System;
 
-namespace Invokable.Trigger.Service;
+namespace Invokable.Service;
 
 /// <summary>The targeted service of the weekly trigger: reads, creates, updates, and removes its configuration on jobs.</summary>
 public sealed class WeeklyTriggerService : TriggerOptionsService<WeeklyTrigger, WeeklyOptions>

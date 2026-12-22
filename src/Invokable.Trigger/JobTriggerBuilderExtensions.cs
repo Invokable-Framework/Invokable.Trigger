@@ -1,11 +1,11 @@
-using Invokable.Filter;
 using Invokable.Observability;
-using Invokable.Trigger.Configuration;
 using System;
 using System.Globalization;
 using System.Text.Json;
+using Invokable.Configuration;
+using Invokable.TriggerFilter;
+using Invokable.Trigger;
 
-namespace Invokable.Trigger;
 
 /// <summary>The DSL methods of the standard triggers and filters; they chain on the trigger-scoped builder.</summary>
 public static class JobTriggerBuilderExtensions
@@ -132,7 +132,7 @@ public static class JobTriggerBuilderExtensions
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
 
-        return builder.AddTrigger(typeof(FileTrigger), typeof(FileOptions), Serialize(new FileOptions(directory, pattern)));
+        return builder.AddTrigger(typeof(FileTrigger), typeof(FileTriggerOptions), Serialize(new FileTriggerOptions(directory, pattern)));
     }
 
     /// <summary>Adds an event trigger that fires when an event of the supplied type was published since the last firing.</summary>

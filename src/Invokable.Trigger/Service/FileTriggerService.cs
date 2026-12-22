@@ -1,12 +1,11 @@
 using Invokable.Configuration;
-using Invokable.Service;
-using Invokable.Trigger.Service;
+using Invokable.Trigger;
 using System;
 
-namespace Invokable.Trigger.Service;
+namespace Invokable.Service;
 
 /// <summary>The targeted service of the file trigger: reads, creates, updates, and removes its configuration on jobs.</summary>
-public sealed class FileTriggerService : TriggerOptionsService<FileTrigger, FileOptions>
+public sealed class FileTriggerService : TriggerOptionsService<FileTrigger, FileTriggerOptions>
 {
     /// <summary>Creates the file trigger service.</summary>
     /// <param name="registrationService">Commits the changed trigger feature of the job.</param>

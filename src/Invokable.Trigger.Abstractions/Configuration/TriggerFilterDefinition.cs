@@ -1,4 +1,4 @@
-namespace Invokable.Trigger.Configuration;
+namespace Invokable.Configuration;
 
 /// <summary>One filter definition of a trigger; the persisted form of the DSL configuration.</summary>
 /// <param name="FilterType">The full name of the filter type.</param>

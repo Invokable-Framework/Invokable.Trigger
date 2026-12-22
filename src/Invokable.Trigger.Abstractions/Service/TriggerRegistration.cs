@@ -1,4 +1,6 @@
-namespace Invokable.Trigger.Service;
+using Invokable.Trigger;
+
+namespace Invokable.Service;
 
 /// <summary>One registered trigger of a job.</summary>
 /// <param name="JobId">The stable identifier of the job.</param>

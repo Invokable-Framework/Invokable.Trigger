@@ -1,7 +1,7 @@
 using Invokable.Configuration;
 using System;
 
-namespace Invokable.Trigger.Service;
+namespace Invokable.Service;
 
 /// <summary>Registers the targeted services of the standard triggers and filters.</summary>
 public static class StandardTriggerServicesExtensions

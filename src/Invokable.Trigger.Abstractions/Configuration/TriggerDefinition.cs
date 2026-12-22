@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Invokable.Trigger.Configuration;
+namespace Invokable.Configuration;
 
 /// <summary>One trigger definition of a job; the persisted form of the DSL configuration.</summary>
 /// <param name="TriggerType">The full name of the trigger type.</param>

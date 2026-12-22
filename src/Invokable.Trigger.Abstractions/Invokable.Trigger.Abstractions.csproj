@@ -5,6 +5,7 @@
 		<PackageId>Invokable.Trigger.Abstractions</PackageId>
 		<Description>Triggers and filters for Invokable.Core — the trigger engine with its services and the builder DSL for the trigger configuration of jobs.</Description>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<RootNamespace>Invokable</RootNamespace>
 	</PropertyGroup>
 
 	<ItemGroup Condition="'$(UseLocalInvokable)' == 'true'">

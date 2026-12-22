@@ -1,10 +1,8 @@
 using Invokable.Configuration;
-using Invokable.Service;
-using Invokable.Filter;
-using Invokable.Trigger.Service;
+using Invokable.TriggerFilter;
 using System;
 
-namespace Invokable.Trigger.Service;
+namespace Invokable.Service;
 
 /// <summary>The targeted service of the days filter: reads, adds, updates, and removes its configuration on the triggers of jobs.</summary>
 public sealed class DayOfWeekFilterService : TriggerFilterOptionsService<DayOfWeekFilter, DaysFilterOptions>

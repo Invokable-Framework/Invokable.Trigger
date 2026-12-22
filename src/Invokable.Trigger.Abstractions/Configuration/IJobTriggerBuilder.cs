@@ -1,7 +1,8 @@
-using Invokable.Filter;
+using Invokable.Trigger;
+using Invokable.TriggerFilter;
 using System;
 
-namespace Invokable.Trigger.Configuration;
+namespace Invokable.Configuration;
 
 /// <summary>Configures one trigger of a job: the trigger methods of the trigger packages and the filter methods both chain on this builder, so everything belongs to the same trigger.</summary>
 public interface IJobTriggerBuilder

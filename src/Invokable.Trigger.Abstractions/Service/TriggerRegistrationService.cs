@@ -1,7 +1,5 @@
 using Invokable.Configuration;
-using Invokable.Filter;
 using Invokable.Storages;
-using Invokable.Trigger.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -11,8 +9,9 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Invokable.Trigger;
 
-namespace Invokable.Trigger.Service;
+namespace Invokable.Service;
 
 /// <summary>Applies a trigger feature to the runtime registries of one job and commits it to the durable state; shared by the module (startup), the triggers dialog, and the trigger options services.</summary>
 public sealed class TriggerRegistrationService

@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Invokable.Trigger.Configuration;
+namespace Invokable.Configuration;
 
 /// <summary>Provides the shared JSON serializer settings of the trigger configuration exchange.</summary>
 /// <remarks>The DSL serializes the trigger options with these options and the factory deserializes them with the same settings.</remarks>
