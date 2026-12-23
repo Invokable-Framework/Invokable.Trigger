@@ -13,15 +13,12 @@
 		<ProjectReference Include="..\..\..\Invokable.Core\src\Invokable.Abstractions\Invokable.Abstractions.csproj" />
 		<!-- The trigger dialogs build on the dialog system. -->
 		<ProjectReference Include="..\..\..\Invokable.WebService\src\Invokable.WebService.UI\Invokable.WebService.UI.csproj" />
-		<!-- The trigger registration service reads and writes the trigger feature through the storage contracts. -->
-		<ProjectReference Include="..\..\..\Invokable.Storages\src\Invokable.Storages.Abstractions\Invokable.Storages.Abstractions.csproj" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(UseLocalInvokable)' != 'true'">
 		<!-- Standalone repository builds and CI: NuGet packages. -->
 		<PackageReference Include="Invokable.Abstractions" Version="0.1.0" />
 		<PackageReference Include="Invokable.WebService.UI" Version="0.1.0" />
-		<PackageReference Include="Invokable.Storages.Abstractions" Version="0.1.0" />
 	</ItemGroup>
 
 	<ItemGroup>
